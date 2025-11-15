@@ -85,7 +85,12 @@ function SymptomChecker() {
               <FormLabel>Language</FormLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                  <SelectContent><SelectItem value="en-US">English</SelectItem><SelectItem value="es-ES">Español</SelectItem></SelectContent>
+                  <SelectContent>
+                    <SelectItem value="en-US">English</SelectItem>
+                    <SelectItem value="hi-IN">Hindi</SelectItem>
+                    <SelectItem value="te-IN">Telugu</SelectItem>
+                    <SelectItem value="es-ES">Español</SelectItem>
+                  </SelectContent>
               </Select>
               <FormMessage />
             </FormItem>
@@ -167,7 +172,12 @@ function VoiceAssistant() {
                             <FormLabel>Language</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                 <FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
-                                <SelectContent><SelectItem value="en-US">English</SelectItem><SelectItem value="es-ES">Español</SelectItem></SelectContent>
+                                <SelectContent>
+                                    <SelectItem value="en-US">English</SelectItem>
+                                    <SelectItem value="hi-IN">Hindi</SelectItem>
+                                    <SelectItem value="te-IN">Telugu</SelectItem>
+                                    <SelectItem value="es-ES">Español</SelectItem>
+                                </SelectContent>
                             </Select>
                             <FormMessage />
                         </FormItem>
