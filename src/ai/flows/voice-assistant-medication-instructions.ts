@@ -64,13 +64,24 @@ const voiceAssistantReadsMedicationInstructionsFlow = ai.defineFlow(
   },
   async input => {
     const promptResponse = await voiceAssistantReadsMedicationInstructionsPrompt(input);
+    
+    // Map language code to a specific voice
+    const languageToVoice: Record<string, string> = {
+        'en-US': 'Algenib', // English
+        'hi-IN': 'Polis',   // Hindi
+        'te-IN': 'Polis',   // Telugu (using Hindi voice as a fallback if specific Telugu not available, Polis supports it)
+        'es-ES': 'Cursa',   // Spanish
+    };
+
+    const voiceName = languageToVoice[input.preferredLanguage] || 'Algenib'; // Default to English voice
+
     const {media} = await ai.generate({
       model: ai.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+            prebuiltVoiceConfig: {voiceName: voiceName},
           },
         },
       },
