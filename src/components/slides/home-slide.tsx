@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Camera, QrCode, CheckCircle2, User, Stethoscope } from 'lucide-react';
@@ -71,10 +72,12 @@ export default function HomeSlide({ onScanSuccess }: HomeSlideProps) {
                   <User className="mr-2"/>
                   Patient Profile
               </Button>
-              <Button variant="outline" className="h-12 text-base border-primary/50 text-primary-foreground hover:bg-primary/10">
-                  <Stethoscope className="mr-2"/>
-                  Doctor's Dashboard
-              </Button>
+              <Link href="/doctors-dashboard" className='w-full'>
+                <Button variant="outline" className="h-12 text-base border-primary/50 text-primary-foreground hover:bg-primary/10 w-full">
+                    <Stethoscope className="mr-2"/>
+                    Doctor's Dashboard
+                </Button>
+              </Link>
           </div>
         </CardContent>
       </Card>
