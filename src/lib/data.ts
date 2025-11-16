@@ -53,7 +53,7 @@ export const medicationSchedule: Medication[] = [
     name: 'Lisinopril',
     dosage: '10 mg',
     time: 'Morning',
-    shape: 'round',
+    shape: 'oval',
     color: '#ADD8E6', // Light Blue
   },
   {
@@ -77,7 +77,7 @@ export const medicationSchedule: Medication[] = [
     name: 'Vitamin D',
     dosage: '1000 IU',
     time: 'Morning',
-    shape: 'round',
+    shape: 'oval',
     color: '#FFD700', // Gold
   },
 ];
