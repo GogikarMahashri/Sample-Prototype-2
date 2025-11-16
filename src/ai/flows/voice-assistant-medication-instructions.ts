@@ -11,7 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { Writer } from 'wav';
+import wav from 'wav';
 
 const VoiceAssistantReadsMedicationInstructionsInputSchema = z.object({
   medicationName: z.string().describe('The name of the medication.'),
@@ -110,7 +110,7 @@ async function toWav(
   sampleWidth = 2
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const writer = new Writer({
+    const writer = new wav.Writer({
       channels,
       sampleRate: rate,
       bitDepth: sampleWidth * 8,
