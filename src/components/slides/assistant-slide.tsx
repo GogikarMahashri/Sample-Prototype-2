@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useState } from 'react';
+import { useTransition, useState, useRef, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -135,6 +135,7 @@ function VoiceAssistant() {
     const [isPending, startTransition] = useTransition();
     const [audioUri, setAudioUri] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const audioRef = useRef<HTMLAudioElement>(null);
 
     const form = useForm<VoiceAssistantValues>({
         resolver: zodResolver(voiceAssistantSchema),
@@ -153,6 +154,12 @@ function VoiceAssistant() {
             }
         });
     };
+
+    useEffect(() => {
+        if (audioRef.current) {
+            audioRef.current.volume = 1.0;
+        }
+    }, [audioUri]);
 
     return (
         <div className="space-y-6">
@@ -193,7 +200,7 @@ function VoiceAssistant() {
                     <Volume2 className="h-6 w-6 mb-2" />
                     <AlertTitle>Medication Instructions</AlertTitle>
                     <AlertDescription>
-                        <audio controls autoPlay src={audioUri} className="w-full mt-4">
+                        <audio ref={audioRef} controls autoPlay src={audioUri} className="w-full mt-4">
                             Your browser does not support the audio element.
                         </audio>
                     </AlertDescription>
