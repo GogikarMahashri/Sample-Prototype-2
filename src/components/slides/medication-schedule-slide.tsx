@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { medicationSchedule, Medication } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Bell, Zap, Vibrate, Sun, Sunrise, Moon } from 'lucide-react';
@@ -6,6 +9,8 @@ import { TabletRoundIcon } from '@/components/icons/tablet-round-icon';
 import { TabletDiamondIcon } from '@/components/icons/tablet-diamond-icon';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const timeIcons = {
   Morning: <Sun className="h-6 w-6 text-yellow-500" />,
@@ -40,16 +45,29 @@ export default function MedicationScheduleSlide() {
   const afternoonMeds = medicationSchedule.filter((m) => m.time === 'Afternoon');
   const nightMeds = medicationSchedule.filter((m) => m.time === 'Night');
 
+  const [soundOn, setSoundOn] = useState(true);
+  const [flashOn, setFlashOn] = useState(true);
+  const [vibrateOn, setVibrateOn] = useState(true);
+
   return (
     <div className="w-full h-full flex items-center justify-center p-4">
       <Card className="w-full max-w-4xl shadow-lg">
         <CardHeader>
           <CardTitle className="font-headline text-2xl md:text-3xl text-primary-foreground">Today's Medication Schedule</CardTitle>
-          <CardDescription className="flex items-center gap-4 pt-2">
-            Reminders:
-            <Badge variant="outline" className="gap-2"><Bell className="h-4 w-4" /> Sound</Badge>
-            <Badge variant="outline" className="gap-2"><Zap className="h-4 w-4" /> Flash</Badge>
-            <Badge variant="outline" className="gap-2"><Vibrate className="h-4 w-4" /> Vibrate</Badge>
+          <CardDescription className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
+            <span className='font-medium'>Reminders:</span>
+            <div className="flex items-center space-x-2">
+              <Switch id="sound-reminder" checked={soundOn} onCheckedChange={setSoundOn} aria-label="Sound reminder" />
+              <Label htmlFor="sound-reminder" className="flex items-center gap-2 cursor-pointer"><Bell className="h-4 w-4" /> Sound</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="flash-reminder" checked={flashOn} onCheckedChange={setFlashOn} aria-label="Flash reminder"/>
+              <Label htmlFor="flash-reminder" className="flex items-center gap-2 cursor-pointer"><Zap className="h-4 w-4" /> Flash</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Switch id="vibrate-reminder" checked={vibrateOn} onCheckedChange={setVibrateOn} aria-label="Vibrate reminder"/>
+              <Label htmlFor="vibrate-reminder" className="flex items-center gap-2 cursor-pointer"><Vibrate className="h-4 w-4" /> Vibrate</Label>
+            </div>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 max-h-[60vh] overflow-y-auto p-6">
