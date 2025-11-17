@@ -129,9 +129,7 @@ async function toWav(
       resolve(Buffer.concat(bufs).toString('base64'));
     });
 
-    const stream = new Readable();
-    stream.push(pcmData);
-    stream.push(null); // Signal end of stream
-    stream.pipe(writer);
+    writer.write(pcmData);
+    writer.end();
   });
 }
