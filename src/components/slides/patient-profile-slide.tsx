@@ -72,33 +72,19 @@ export default function PatientProfileSlide() {
     <div className="w-full h-full flex items-center justify-center p-4">
       <Card className="w-full max-w-4xl shadow-lg">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl md:text-3xl text-primary-foreground">Patient Profile</CardTitle>
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+            <Avatar className="h-24 w-24 border-2 border-primary">
+              <AvatarImage src={patientData.photoUrl} alt={patientData.name} data-ai-hint="elderly person" />
+              <AvatarFallback>{patientData.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div className='text-center sm:text-left'>
+              <CardTitle className="font-headline text-2xl md:text-3xl text-primary-foreground">{patientData.name}</CardTitle>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-                <Avatar className="h-24 w-24 border-2 border-primary">
-                  <AvatarImage src={patientData.photoUrl} alt={patientData.name} data-ai-hint="elderly person" />
-                  <AvatarFallback>{patientData.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="flex-1 w-full sm:w-auto">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Patient Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Full Name" {...field} className="text-lg"/>
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                </div>
-              </div>
-
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <FormField control={form.control} name="age" render={({ field }) => (
                     <FormItem>
