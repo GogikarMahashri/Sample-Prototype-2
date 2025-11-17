@@ -18,10 +18,11 @@ const navItems = [
 
 export default function Home() {
   const [scanned, setScanned] = useState(false);
-  const [activeTab, setActiveTab] = useState("Schedule");
+  const [activeTab, setActiveTab] = useState("Profile");
 
   const handleScanSuccess = () => {
     setScanned(true);
+    setActiveTab("Profile");
   };
   
   const ActiveContent = navItems.find(item => item.name === activeTab)?.content;
