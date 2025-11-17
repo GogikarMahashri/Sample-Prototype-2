@@ -36,8 +36,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Mic, Sparkles, Volume2, AlertTriangle } from 'lucide-react';
-import { handleSymptomCheck, handleVoiceInstructions } from '@/app/actions';
+import { Loader2, Mic, Sparkles, Volume2, AlertTriangle, BookOpen } from 'lucide-react';
+import { handleSymptomCheck, handleVoiceInstructions, handleReadSchedule } from '@/app/actions';
+import { medicationSchedule } from '@/lib/data';
 
 // Symptom Checker
 const symptomCheckerSchema = z.object({
@@ -217,6 +218,92 @@ function VoiceAssistant() {
     );
 }
 
+const scheduleReaderSchema = z.object({
+    preferredLanguage: z.string().min(2, 'Language is required.'),
+});
+type ScheduleReaderValues = z.infer<typeof scheduleReaderSchema>;
+
+function ScheduleReader() {
+    const [isPending, startTransition] = useTransition();
+    const [audioUri, setAudioUri] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const audioRef = useRef<HTMLAudioElement>(null);
+
+    const form = useForm<ScheduleReaderValues>({
+        resolver: zodResolver(scheduleReaderSchema),
+        defaultValues: { preferredLanguage: 'en-US' },
+    });
+
+    const onSubmit = (values: ScheduleReaderValues) => {
+        setError(null);
+        setAudioUri(null);
+        startTransition(async () => {
+            const result = await handleReadSchedule(values);
+            if (result.success && result.data) {
+                setAudioUri(result.data.audioUri);
+            } else {
+                setError(result.error || 'An unknown error occurred.');
+            }
+        });
+    };
+    
+    useEffect(() => {
+        if (audioRef.current && audioUri) {
+            audioRef.current.volume = 1.0;
+            audioRef.current.play();
+        }
+    }, [audioUri]);
+
+    return (
+        <div className="space-y-6">
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                        control={form.control}
+                        name="preferredLanguage"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Language</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        <SelectItem value="en-US">English</SelectItem>
+                                        <SelectItem value="hi-IN">Hindi</SelectItem>
+                                        <SelectItem value="te-IN">Telugu</SelectItem>
+                                        <SelectItem value="es-ES">Español</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <Button type="submit" disabled={isPending} className="w-full">
+                        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BookOpen className="mr-2 h-4 w-4" />}
+                        Read Full Schedule
+                    </Button>
+                </form>
+            </Form>
+            {audioUri && (
+                <Alert className="flex flex-col items-center justify-center text-center">
+                    <Volume2 className="h-6 w-6 mb-2" />
+                    <AlertTitle>Full Medication Schedule</AlertTitle>
+                    <AlertDescription>
+                        <audio ref={audioRef} controls src={audioUri} className="w-full mt-4">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </AlertDescription>
+                </Alert>
+            )}
+            {error && (
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Error</AlertTitle>
+                    <AlertDescription>{error}</AlertDescription>
+                </Alert>
+            )}
+        </div>
+    );
+}
 
 export default function AssistantSlide() {
   return (
@@ -230,12 +317,16 @@ export default function AssistantSlide() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="symptom-checker">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="symptom-checker" className="gap-2"><Sparkles/>Symptom Checker</TabsTrigger>
-              <TabsTrigger value="voice-assistant" className="gap-2"><Mic/>Voice Assistant</TabsTrigger>
+              <TabsTrigger value="medication-reader" className="gap-2"><BookOpen/>Medication Reader</TabsTrigger>
+              <TabsTrigger value="voice-assistant" className="gap-2"><Mic/>Single Instruction</TabsTrigger>
             </TabsList>
             <TabsContent value="symptom-checker" className="pt-6">
               <SymptomChecker />
+            </TabsContent>
+            <TabsContent value="medication-reader" className="pt-6">
+              <ScheduleReader />
             </TabsContent>
             <TabsContent value="voice-assistant" className="pt-6">
               <VoiceAssistant />
