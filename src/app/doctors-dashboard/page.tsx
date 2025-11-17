@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { ArrowLeft, PlusCircle, QrCode, Trash2, Calendar as CalendarIcon, Pill } from "lucide-react";
+import { ArrowLeft, PlusCircle, QrCode, Trash2, Calendar as CalendarIcon, Pill, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -200,7 +200,13 @@ export default function DoctorsDashboardPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor={`med-image-${index}`}>Image URL (Optional)</Label>
-                                        <Input id={`med-image-${index}`} placeholder="https://example.com/image.png" value={med.imageUrl} onChange={(e) => handleMedicationChange(index, 'imageUrl', e.target.value)} />
+                                        <div className="flex items-center gap-2">
+                                            <Input id={`med-image-${index}`} placeholder="https://example.com/image.png" value={med.imageUrl} onChange={(e) => handleMedicationChange(index, 'imageUrl', e.target.value)} />
+                                            <Button variant="outline" size="icon">
+                                                <ImageIcon className="h-5 w-5" />
+                                                <span className="sr-only">Open Gallery</span>
+                                            </Button>
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>
