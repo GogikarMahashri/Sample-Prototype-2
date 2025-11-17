@@ -9,14 +9,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { ArrowLeft, PlusCircle, QrCode, Trash2, Calendar as CalendarIcon } from "lucide-react";
+import { ArrowLeft, PlusCircle, QrCode, Trash2, Calendar as CalendarIcon, Pill } from "lucide-react";
 import Link from "next/link";
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 type Medication = {
   name: string;
+  type: string;
+  pillShape: string;
   dosage: string;
+  frequency: string;
+  imageUrl: string;
 };
 
 export default function DoctorsDashboardPage() {
@@ -27,12 +32,12 @@ export default function DoctorsDashboardPage() {
   const [healthIssue, setHealthIssue] = useState('');
   const [doctorName, setDoctorName] = useState('');
   const [hospitalName, setHospitalName] = useState('');
-  const [medications, setMedications] = useState<Medication[]>([{ name: '', dosage: '' }]);
+  const [medications, setMedications] = useState<Medication[]>([{ name: '', type: 'Pill', pillShape: 'Circle', dosage: '', frequency: '', imageUrl: '' }]);
   const [nextConsultationDate, setNextConsultationDate] = useState<Date | undefined>();
   const [qrCodeValue, setQrCodeValue] = useState<string | null>(null);
 
   const handleAddMedication = () => {
-    setMedications([...medications, { name: '', dosage: '' }]);
+    setMedications([...medications, { name: '', type: 'Pill', pillShape: 'Circle', dosage: '', frequency: '', imageUrl: '' }]);
   };
 
   const handleRemoveMedication = (index: number) => {
@@ -145,21 +150,60 @@ export default function DoctorsDashboardPage() {
                     <div className="space-y-4">
                         <h3 className="font-medium text-lg text-primary-foreground">Medications</h3>
                         {medications.map((med, index) => (
-                            <div key={index} className="flex items-end gap-4">
-                                <div className="grid grid-cols-2 gap-4 flex-grow">
+                            <Card key={index} className="p-4 relative">
+                                <CardHeader className="p-2">
+                                    <CardTitle className="text-lg">Medication #{index + 1}</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4 p-2">
+                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveMedication(index)} className="absolute top-4 right-4" disabled={medications.length === 1}>
+                                        <Trash2 className="h-5 w-5 text-destructive" />
+                                    </Button>
                                     <div className="space-y-2">
-                                        <Label htmlFor={`med-name-${index}`}>Medication Name</Label>
-                                        <Input id={`med-name-${index}`} placeholder="e.g., Metformin" value={med.name} onChange={(e) => handleMedicationChange(index, 'name', e.target.value)} />
+                                        <Label htmlFor={`med-name-${index}`}>Name</Label>
+                                        <Input id={`med-name-${index}`} placeholder="e.g., Lisinopril" value={med.name} onChange={(e) => handleMedicationChange(index, 'name', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`med-type-${index}`}>Type</Label>
+                                        <Select value={med.type} onValueChange={(value) => handleMedicationChange(index, 'type', value)}>
+                                            <SelectTrigger id={`med-type-${index}`}><div className="flex items-center gap-2"><Pill />{med.type}</div></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="Pill">Pill</SelectItem>
+                                                <SelectItem value="Syrup">Syrup</SelectItem>
+                                                <SelectItem value="Injection">Injection</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Pill Shape</Label>
+                                        <RadioGroup value={med.pillShape} onValueChange={(value) => handleMedicationChange(index, 'pillShape', value)} className="flex gap-4">
+                                            <div className="flex items-center space-x-2">
+                                                <RadioGroupItem value="Circle" id={`shape-circle-${index}`} />
+                                                <Label htmlFor={`shape-circle-${index}`}>Circle</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                <RadioGroupItem value="Oval" id={`shape-oval-${index}`} />
+                                                <Label htmlFor={`shape-oval-${index}`}>Oval</Label>
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                <RadioGroupItem value="Diamond" id={`shape-diamond-${index}`} />
+                                                <Label htmlFor={`shape-diamond-${index}`}>Diamond</Label>
+                                            </div>
+                                        </RadioGroup>
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor={`med-dosage-${index}`}>Dosage</Label>
-                                        <Input id={`med-dosage-${index}`} placeholder="e.g., 500mg" value={med.dosage} onChange={(e) => handleMedicationChange(index, 'dosage', e.target.value)} />
+                                        <Input id={`med-dosage-${index}`} placeholder="e.g., 10mg Tablet" value={med.dosage} onChange={(e) => handleMedicationChange(index, 'dosage', e.target.value)} />
                                     </div>
-                                </div>
-                                <Button variant="ghost" size="icon" onClick={() => handleRemoveMedication(index)} disabled={medications.length === 1}>
-                                    <Trash2 className="h-5 w-5 text-destructive" />
-                                </Button>
-                            </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`med-frequency-${index}`}>Frequency & Instructions</Label>
+                                        <Input id={`med-frequency-${index}`} placeholder="e.g., Once daily with breakfast" value={med.frequency} onChange={(e) => handleMedicationChange(index, 'frequency', e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`med-image-${index}`}>Image URL (Optional)</Label>
+                                        <Input id={`med-image-${index}`} placeholder="https://example.com/image.png" value={med.imageUrl} onChange={(e) => handleMedicationChange(index, 'imageUrl', e.target.value)} />
+                                    </div>
+                                </CardContent>
+                            </Card>
                         ))}
                         <Button variant="outline" onClick={handleAddMedication}><PlusCircle className="mr-2 h-4 w-4" /> Add Medication</Button>
                     </div>
@@ -201,3 +245,5 @@ export default function DoctorsDashboardPage() {
     </div>
   );
 }
+
+    
