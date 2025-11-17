@@ -12,6 +12,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
+import { Readable } from 'stream';
+
 
 const VoiceAssistantReadsMedicationInstructionsInputSchema = z.object({
   medicationName: z.string().describe('The name of the medication.'),
@@ -33,27 +35,7 @@ export async function voiceAssistantReadsMedicationInstructions(input: VoiceAssi
 const voiceAssistantReadsMedicationInstructionsPrompt = ai.definePrompt({
   name: 'voiceAssistantReadsMedicationInstructionsPrompt',
   input: {schema: VoiceAssistantReadsMedicationInstructionsInputSchema},
-  prompt: `Read out the following medication instruction in {{{preferredLanguage}}}: {{{medicationName}}}, dosage {{{dosage}}}, timing {{{timing}}}.`,
-  config: {
-    safetySettings: [
-      {
-        category: 'HARM_CATEGORY_HATE_SPEECH',
-        threshold: 'BLOCK_ONLY_HIGH',
-      },
-      {
-        category: 'HARM_CATEGORY_DANGEROUS_CONTENT',
-        threshold: 'BLOCK_NONE',
-      },
-      {
-        category: 'HARM_CATEGORY_HARASSMENT',
-        threshold: 'BLOCK_MEDIUM_AND_ABOVE',
-      },
-      {
-        category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
-        threshold: 'BLOCK_LOW_AND_ABOVE',
-      },
-    ],
-  },
+  prompt: `Read out the following medication instruction in {{{preferredLanguage}}}: Take {{{medicationName}}}, dosage {{{dosage}}}, at {{{timing}}}.`,
 });
 
 const voiceAssistantReadsMedicationInstructionsFlow = ai.defineFlow(
@@ -116,16 +98,18 @@ async function toWav(
       bitDepth: sampleWidth * 8,
     });
 
-    const bufs = [] as any[];
+    const bufs: Buffer[] = [];
     writer.on('error', reject);
-    writer.on('data', function (d) {
-      bufs.push(d);
+    writer.on('data', (chunk: Buffer) => {
+      bufs.push(chunk);
     });
-    writer.on('end', function () {
+    writer.on('end', () => {
       resolve(Buffer.concat(bufs).toString('base64'));
     });
 
-    writer.write(pcmData);
-    writer.end();
+    const stream = new Readable();
+    stream.push(pcmData);
+    stream.push(null); // Signal end of stream
+    stream.pipe(writer);
   });
 }
