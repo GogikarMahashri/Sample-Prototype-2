@@ -77,12 +77,12 @@ export default function PatientProfileSlide() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="flex items-center gap-6">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
                 <Avatar className="h-24 w-24 border-2 border-primary">
                   <AvatarImage src={patientData.photoUrl} alt={patientData.name} data-ai-hint="elderly person" />
                   <AvatarFallback>{patientData.name.charAt(0)}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1">
+                <div className="flex-1 w-full sm:w-auto">
                     <FormField
                       control={form.control}
                       name="name"
@@ -90,7 +90,7 @@ export default function PatientProfileSlide() {
                         <FormItem>
                           <FormLabel>Patient Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="Full Name" {...field} />
+                            <Input placeholder="Full Name" {...field} className="text-lg"/>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
